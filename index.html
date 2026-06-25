@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Operations Quiz</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+h1,h2{
+    text-align:center;
+}
+
+.question{
+    font-size:24px;
+    line-height:1.7;
+    margin:25px 0;
+}
+
+.option{
+    display:block;
+    margin:12px 0;
+    font-size:20px;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:18px;
+}
+
+#startBtn{
+    background:#2196F3;
+    color:white;
+}
+
+#submitBtn{
+    background:#4CAF50;
+    color:white;
+}
+
+#nextBtn{
+    background:#FF9800;
+    color:white;
+}
+
+#feedback{
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.correct{
+    color:green;
+}
+
+.wrong{
+    color:red;
+}
+
+.hidden{
+    display:none;
+}
+
+.center{
+    text-align:center;
+}
+
+#progress{
+    font-size:18px;
+    color:#666;
+}
+
+select{
+    padding:10px;
+    font-size:18px;
+}
+
+input[type="number"]{
+    width:200px;
+    padding:12px;
+    font-size:22px;
+    text-align:center;
+}
+
+.score{
+    font-size:50px;
+    color:#2196F3;
+}
+
+.question-label{
+    font-weight:bold;
+    color:#2196F3;
+    margin-bottom:0px;
+}
+
+.question-en{
+    margin-bottom:15px;
+}
+
+.question-ms{
+    margin-top:15px;
+    color:#444;
+}
+
+.dialog-overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+
+    display:none;
+
+    justify-content:center;
+    align-items:center;
+
+    z-index:9999;
+}
+
+.dialog-box{
+    background:white;
+    width:90%;
+    max-width:400px;
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 5px 20px rgba(0,0,0,0.25);
+}
+
+.dialog-title{
+    font-size:24px;
+    font-weight:bold;
+    margin-bottom:15px;
+    color:#2196F3;
+}
+
+.dialog-message{
+    font-size:18px;
+    margin-bottom:20px;
+}
+
+.dialog-btn{
+    background:#2196F3;
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:10px 25px;
+    cursor:pointer;
+}
+
+#studentName,
+#difficulty{
+    width:300px;
+    padding:10px;
+    font-size:18px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+#topBar{
+    position:relative !important;
+    top:auto !important;
+    right:auto !important;
+
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+
+    width:100%;
+    margin-bottom:15px;
+    gap:8px;
+}
+
+#topBar button,
+#studentInfo{
+    font-size:16px;
+    padding:10px 15px;
+    height:42px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+
+</style>
+</head>
+
+
+
+<body>
+
+    <!-- Custom Dialog -->
+<div id="customDialog" class="dialog-overlay">
+
+    <div class="dialog-box">
+
+        <div id="dialogTitle" class="dialog-title">
+            Notice
+        </div>
+
+        <div id="dialogMessage" class="dialog-message">
+        </div>
+
+        <button class="dialog-btn" onclick="closeDialog()">
+            OK
+        </button>
+
+    </div>
+
+</div>
+
+<!-- Restart Confirmation Dialog -->
+<div id="restartDialog" class="dialog-overlay">
+
+    <div class="dialog-box">
+
+        <div class="dialog-title">
+            Restart Quiz
+        </div>
+
+        <div class="dialog-message">
+            Restart quiz for a new student?
+            <br><br>
+            Mulakan semula kuiz untuk murid baharu?
+        </div>
+
+        <button
+            class="dialog-btn"
+            onclick="confirmRestart()"
+        >
+            Yes / Ya
+        </button>
+
+        <button
+            class="dialog-btn"
+            onclick="closeRestartDialog()"
+            style="
+                background:#9e9e9e;
+                margin-left:10px;
+            "
+        >
+            No / Tidak
+        </button>
+
+    </div>
+
+</div>
+
+<!-- Results Dialog -->
+<div id="resultDialog" class="dialog-overlay">
+
+    <div
+        class="dialog-box"
+        style="
+            width:95%;
+            max-width:900px;
+        "
+    >
+
+        <div class="dialog-title">
+            Student Results
+        </div>
+
+        <div
+            id="allResultsContainer"
+            style="
+                max-height:500px;
+                overflow-y:auto;
+                text-align:left;
+            "
+        >
+        </div>
+
+        <br>
+
+        <button
+            class="dialog-btn"
+            onclick="closeResultDialog()"
+        >
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+<div id="topBar" style="
+    position:absolute;
+    top:15px;
+    right:15px;
+    display:none;
+    align-items:center;
+    gap:10px;
+    z-index:999;
+">
+    <button
+        id="viewResultBtn"
+        onclick="showResultDialog()"
+        style="
+            background:#4CAF50;
+            color:white;
+            border:none;
+            border-radius:8px;
+            padding:10px 15px;
+            cursor:pointer;
+            font-size:16px;
+        "
+    >
+        📊 Results
+    </button>
+
+    <button
+        id="topRestartBtn"
+        onclick="restartQuiz()"
+        style="
+            background:#f44336;
+            color:white;
+            border:none;
+            border-radius:8px;
+            padding:10px 15px;
+            cursor:pointer;
+            font-size:16px;
+        "
+    >
+        🔄 Restart
+    </button>
+
+    <div id="studentInfo" style="
+        background:#2196F3;
+        color:white;
+        padding:10px 15px;
+        border-radius:10px;
+        font-size:18px;
+        font-weight:bold;
+    ">
+    </div>
+
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<h1>🧠 iSmartSolve</h1>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+
+    <div class="center">
+
+        <label for="studentName">
+            Sila masukkan nama anda:
+        </label>
+
+        <br><br>
+
+        <input
+            type="text"
+            id="studentName"
+            oninput="this.value = this.value.toUpperCase()"
+            placeholder="Sila masukkan nama anda.."
+        >
+
+        <br><br>
+
+        <label for="difficulty">
+            Pilih Tahap Kesukaran:
+        </label>
+        <br><br>
+        <select id="difficulty">
+            <option value="easy">Mudah (Easy)</option>
+            <option value="intermediate">Sederhana (Intermediate)</option>
+            <option value="advanced">Sukar (Advanced)</option>
+        </select>
+
+        <br><br>
+
+        <button id="startBtn">Start Quiz</button>
+
+    </div>
+
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="hidden">
+
+    <div id="progress"></div>
+
+    <div id="question" class="question"></div>
+
+    <!-- Multiple Choice Area -->
+    <div id="mcqArea">
+
+        <div id="mcqOptions"></div>
+
+    </div>
+
+    <!-- Answer Input Area -->
+    <div id="answerArea" class="hidden" style="margin-top: 30px;">
+
+        <label>
+            Your Answer / Jawapan Anda:
+            <br><br>
+            <input type="number" id="answerInput">
+        </label>
+
+    </div>
+
+    <br>
+
+    <button id="submitBtn">Submit Answer</button>
+    <button id="nextBtn" disabled>Next Question</button>
+
+    <div id="feedback"></div>
+
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="hidden center">
+
+    <h2>🎉 Quiz Completed!</h2>
+
+    <div id="finalScore" class="score"></div>
+
+    <h3 id="percentage"></h3>
+
+    <h3 id="levelResult"></h3>
+
+    <button onclick="restartQuiz()">
+        New Student
+    </button>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+/* ==================================================
+   QUESTION BANK
+================================================== */
+
+const questionBank = {
+
+easy: [
+
+{
+en:"Ali has 8 apples. His mother gives him 5 more apples.",
+ms:"Ali mempunyai 8 biji epal. Ibunya memberikan 5 biji epal lagi kepadanya.",
+operation:"addition"
+},
+
+{
+en:"Sarah has 20 candies. She gives 6 candies to her friend.",
+ms:"Sarah mempunyai 20 biji gula-gula. Dia memberikan 6 biji gula-gula kepada kawannya.",
+operation:"subtraction"
+},
+
+{
+en:"John collected 12 stickers. His uncle gave him 4 more stickers.",
+ms:"John mengumpul 12 keping pelekat. Bapa saudaranya memberikan 4 keping pelekat lagi kepadanya.",
+operation:"addition"
+},
+
+{
+en:"Emma has 18 balloons. 7 balloons burst.",
+ms:"Emma mempunyai 18 biji belon. 7 biji belon telah pecah.",
+operation:"subtraction"
+},
+
+{
+en:"There are 9 birds on a tree. 3 more birds arrive.",
+ms:"Terdapat 9 ekor burung di atas pokok. 3 ekor burung lagi datang.",
+operation:"addition"
+},
+
+{
+en:"David has 15 marbles. He loses 5 marbles.",
+ms:"David mempunyai 15 biji guli. Dia kehilangan 5 biji guli.",
+operation:"subtraction"
+},
+
+{
+en:"Lisa has 10 pencils. Her teacher gives her 8 more pencils.",
+ms:"Lisa mempunyai 10 batang pensel. Gurunya memberikan 8 batang pensel lagi.",
+operation:"addition"
+},
+
+{
+en:"A basket contains 16 oranges. 4 oranges are taken out.",
+ms:"Sebuah bakul mengandungi 16 biji oren. 4 biji oren telah diambil keluar.",
+operation:"subtraction"
+},
+
+{
+en:"There are 14 fish in a pond. 6 more fish are added.",
+ms:"Terdapat 14 ekor ikan di dalam kolam. 6 ekor ikan lagi ditambah.",
+operation:"addition"
+},
+
+{
+en:"A boy has 19 toy cars. He gives away 7 toy cars.",
+ms:"Seorang budak mempunyai 19 buah kereta mainan. Dia memberikan 7 buah kereta mainan.",
+operation:"subtraction"
+}
+
+],
+
+intermediate: [
+
+{
+en:"Ali has 8 apples. His mother gives him 5 more apples.",
+ms:"Ali mempunyai 8 biji epal. Ibunya memberikan 5 biji epal lagi kepadanya.",
+operation:"addition"
+},
+
+{
+en:"Sarah has 20 candies. She gives 6 candies to her friend.",
+ms:"Sarah mempunyai 20 biji gula-gula. Dia memberikan 6 biji gula-gula kepada kawannya.",
+operation:"subtraction"
+},
+
+{
+en:"A farmer has 6 rows of mango trees. Each row has 8 trees.",
+ms:"Seorang petani mempunyai 6 baris pokok mangga. Setiap baris mempunyai 8 pokok mangga.",
+operation:"multiply"
+},
+
+{
+en:"24 sweets are shared equally among 6 children.",
+ms:"24 biji gula-gula dibahagikan sama rata kepada 6 orang kanak-kanak.",
+operation:"divide"
+},
+
+{
+en:"A shop sold 4 boxes. Each box contains 10 pencils.",
+ms:"Sebuah kedai menjual 4 kotak. Setiap kotak mengandungi 10 batang pensel.",
+operation:"multiply"
+},
+
+{
+en:"30 oranges are shared equally among 5 baskets.",
+ms:"30 biji oren dibahagikan sama rata ke dalam 5 bakul.",
+operation:"divide"
+},
+
+{
+en:"There are 25 books. The library receives 15 more books.",
+ms:"Terdapat 25 buah buku. Perpustakaan menerima 15 buah buku lagi.",
+operation:"addition"
+},
+
+{
+en:"A class has 40 students. 8 students are absent.",
+ms:"Sebuah kelas mempunyai 40 orang murid. 8 orang murid tidak hadir.",
+operation:"subtraction"
+},
+
+{
+en:"There are 7 bags. Each bag contains 5 marbles.",
+ms:"Terdapat 7 beg. Setiap beg mengandungi 5 biji guli.",
+operation:"multiply"
+},
+
+{
+en:"36 cookies are shared equally among 9 children.",
+ms:"36 keping biskut dibahagikan sama rata kepada 9 orang kanak-kanak.",
+operation:"divide"
+}
+
+],
+
+advanced: [
+
+{
+en:"Ali has 8 apples. His mother gives him 5 more apples. How many apples does Ali have now?",
+ms:"Ali mempunyai 8 biji epal. Ibunya memberikan 5 biji epal lagi kepadanya. Berapakah jumlah epal Ali sekarang?",
+operation:"addition",
+answer:13,
+working:"8 + 5 = 13"
+},
+
+{
+en:"Sarah has 20 candies. She gives 6 candies to her friend. How many candies are left?",
+ms:"Sarah mempunyai 20 biji gula-gula. Dia memberikan 6 biji gula-gula kepada kawannya. Berapakah baki gula-gula yang tinggal?",
+operation:"subtraction",
+answer:14,
+working:"20 - 6 = 14"
+},
+
+{
+en:"A farmer has 6 rows of mango trees. Each row has 8 trees. How many trees are there altogether?",
+ms:"Seorang petani mempunyai 6 baris pokok mangga. Setiap baris mempunyai 8 pokok mangga. Berapakah jumlah pokok mangga semuanya?",
+operation:"multiply",
+answer:48,
+working:"6 × 8 = 48"
+},
+
+{
+en:"24 sweets are shared equally among 6 children. How many sweets does each child get?",
+ms:"24 biji gula-gula dibahagikan sama rata kepada 6 orang kanak-kanak. Berapakah gula-gula yang diterima oleh setiap kanak-kanak?",
+operation:"divide",
+answer:4,
+working:"24 ÷ 6 = 4"
+},
+
+{
+en:"A shop sold 4 boxes. Each box contains 10 pencils. How many pencils were sold?",
+ms:"Sebuah kedai menjual 4 kotak. Setiap kotak mengandungi 10 batang pensel. Berapakah jumlah pensel yang dijual?",
+operation:"multiply",
+answer:40,
+working:"4 × 10 = 40"
+},
+
+{
+en:"30 oranges are shared equally among 5 baskets. How many oranges are in each basket?",
+ms:"30 biji oren dibahagikan sama rata ke dalam 5 bakul. Berapakah bilangan oren dalam setiap bakul?",
+operation:"divide",
+answer:6,
+working:"30 ÷ 5 = 6"
+},
+
+{
+en:"There are 25 books. The library receives 15 more books. How many books are there now?",
+ms:"Terdapat 25 buah buku. Perpustakaan menerima 15 buah buku lagi. Berapakah jumlah buku sekarang?",
+operation:"addition",
+answer:40,
+working:"25 + 15 = 40"
+},
+
+{
+en:"A class has 40 students. 8 students are absent. How many students are present?",
+ms:"Sebuah kelas mempunyai 40 orang murid. 8 orang murid tidak hadir. Berapakah murid yang hadir?",
+operation:"subtraction",
+answer:32,
+working:"40 - 8 = 32"
+},
+
+{
+en:"There are 7 bags. Each bag contains 5 marbles. How many marbles are there altogether?",
+ms:"Terdapat 7 beg. Setiap beg mengandungi 5 biji guli. Berapakah jumlah guli semuanya?",
+operation:"multiply",
+answer:35,
+working:"7 × 5 = 35"
+},
+
+{
+en:"36 cookies are shared equally among 9 children. How many cookies does each child get?",
+ms:"36 keping biskut dibahagikan sama rata kepada 9 orang kanak-kanak. Berapakah biskut yang diterima oleh setiap kanak-kanak?",
+operation:"divide",
+answer:4,
+working:"36 ÷ 9 = 4"
+}
+
+]
+
+};
+
+/* ==================================================
+   VARIABLES
+================================================== */
+
+let currentLevel = "";
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+let studentName = "";
+let allResults = [];
+
+/* ==================================================
+   ELEMENTS
+================================================== */
+
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+
+const progressEl = document.getElementById("progress");
+const questionEl = document.getElementById("question");
+const feedbackEl = document.getElementById("feedback");
+
+const mcqArea = document.getElementById("mcqArea");
+const mcqOptions = document.getElementById("mcqOptions");
+
+const answerArea = document.getElementById("answerArea");
+const answerInput = document.getElementById("answerInput");
+
+document.getElementById("startBtn")
+.addEventListener("click", startQuiz);
+
+document.getElementById("submitBtn")
+.addEventListener("click", submitAnswer);
+
+document.getElementById("nextBtn")
+.addEventListener("click", nextQuestion);
+
+/* ==================================================
+   FUNCTIONS
+================================================== */
+
+function shuffle(array){
+
+    for(let i = array.length - 1; i > 0; i--){
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        const temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+
+    }
+
+    return array;
+}
+
+function showDialog(title,message){
+
+    document.getElementById("dialogTitle").innerHTML =
+        title;
+
+    document.getElementById("dialogMessage").innerHTML =
+        message;
+
+    document.getElementById("customDialog").style.display =
+        "flex";
+}
+
+function closeDialog(){
+
+    document.getElementById("customDialog").style.display =
+        "none";
+}
+
+function closeRestartDialog(){
+
+    document.getElementById("restartDialog")
+        .style.display = "none";
+}
+
+function showResultDialog(){
+
+    let html = "";
+
+    if(allResults.length === 0){
+
+        html = `
+            <div style="
+                text-align:center;
+                font-size:20px;
+                padding:20px;
+            ">
+                No results available.
+            </div>
+        `;
+
+    }else{
+
+        html = `
+        <table style="
+            width:100%;
+            border-collapse:collapse;
+            font-size:18px;
+        ">
+
+            <tr style="
+                background:#2196F3;
+                color:white;
+            ">
+
+                <th style="padding:10px;">
+                    No
+                </th>
+
+                <th style="padding:10px;">
+                    Student
+                </th>
+
+                <th style="padding:10px;">
+                    Level
+                </th>
+
+                <th style="padding:10px;">
+                    Score
+                </th>
+
+                <th style="padding:10px;">
+                    Percentage
+                </th>
+
+            </tr>
+        `;
+
+        allResults.forEach((result,index)=>{
+
+            html += `
+
+            <tr style="
+                border-bottom:1px solid #ddd;
+            ">
+
+                <td style="padding:10px;">
+                    ${index + 1}
+                </td>
+
+                <td style="padding:10px;">
+                    ${result.name}
+                </td>
+
+                <td style="padding:10px;">
+                    ${result.level.toUpperCase()}
+                </td>
+
+                <td style="padding:10px;">
+                    ${result.score}/${result.total}
+                </td>
+
+                <td style="padding:10px;">
+                    ${result.percent}%
+                </td>
+
+            </tr>
+
+            `;
+        });
+
+        html += "</table>";
+    }
+
+    document.getElementById(
+        "allResultsContainer"
+    ).innerHTML = html;
+
+    document.getElementById(
+        "resultDialog"
+    ).style.display = "flex";
+}
+
+function closeResultDialog(){
+
+    document.getElementById(
+        "resultDialog"
+    ).style.display = "none";
+}
+
+function confirmRestart(){
+
+    closeRestartDialog();
+
+    studentName = "";
+    currentLevel = "";
+    questions = [];
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("studentName").value = "";
+    document.getElementById("answerInput").value = "";
+
+    feedbackEl.innerHTML = "";
+
+    document.getElementById("topBar").style.display =
+        "none";
+
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+
+    startScreen.classList.remove("hidden");
+}
+
+function restartQuiz(){
+
+    document.getElementById("restartDialog")
+        .style.display = "flex";
+}
+
+function startQuiz(){
+
+    studentName =
+        document.getElementById("studentName")
+        .value
+        .trim();
+
+    if(studentName === ""){
+
+        showDialog(
+            "Nama Diperlukan",
+            "Sila masukkan nama sebelum memulakan kuiz."
+        );
+
+        return;
+    }
+
+    document.getElementById("studentInfo").textContent =
+    "👤 " + studentName;
+
+    document.getElementById("topBar").style.display =
+    "flex";
+
+    currentLevel =
+        document.getElementById("difficulty").value;
+
+    questions =
+        shuffle([...questionBank[currentLevel]]);
+
+    currentQuestion = 0;
+    score = 0;
+
+    startScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+
+    loadQuestion();
+}
+
+function loadQuestion(){
+
+    feedbackEl.innerHTML = "";
+    feedbackEl.className = "";
+
+    progressEl.innerHTML =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+    const q = questions[currentQuestion];
+
+    questionEl.innerHTML = `
+    <div class="question-en">
+        <div class="question-label">
+            Question
+        </div>
+        ${q.en}
+    </div>
+
+    <div class="question-ms">
+        <div class="question-label">
+            Soalan
+        </div>
+        ${q.ms}
+    </div>
+    `;
+
+    document.getElementById("submitBtn").disabled = false;
+    document.getElementById("nextBtn").disabled = true;
+
+    mcqOptions.innerHTML = "";
+    answerInput.value = "";
+
+    // Always show formula choices
+    mcqArea.classList.remove("hidden");
+
+    if(currentLevel === "advanced"){
+        answerArea.classList.remove("hidden");
+    }else{
+        answerArea.classList.add("hidden");
+    }
+
+    renderOptions();
+}
+
+function renderOptions(){
+
+    let options = [];
+
+    if(currentLevel === "easy"){
+
+        options = [
+            {label:"Addition / Tambah (+)",value:"addition"},
+            {label:"Subtraction / Tolak (-)",value:"subtraction"}
+        ];
+
+    }else{
+
+        options = [
+            {label:"Addition / Tambah (+)",value:"addition"},
+            {label:"Subtraction / Tolak (-)",value:"subtraction"},
+            {label:"Multiplication / Darab (×)",value:"multiply"},
+            {label:"Division / Bahagi (÷)",value:"divide"}
+        ];
+
+    }
+
+    mcqOptions.innerHTML = "";
+
+    options.forEach(option=>{
+
+        const label = document.createElement("label");
+
+        label.className = "option";
+
+        label.innerHTML = `
+            <input
+                type="radio"
+                name="operation"
+                value="${option.value}">
+            ${option.label}
+        `;
+
+        mcqOptions.appendChild(label);
+
+    });
+
+}
+
+function submitAnswer(){
+
+    if(currentLevel === "advanced"){
+
+        const selected =
+            document.querySelector(
+                'input[name="operation"]:checked'
+            );
+
+        if(!selected){
+            showDialog(
+                "Formula Diperlukan",
+                "Sila pilih formula sebelum menghantar jawapan."
+            );
+            return;
+        }
+
+        if(answerInput.value === ""){
+            showDialog(
+                "Jawapan Diperlukan",
+                "Sila isi jawapan didalam ruangan yang disediakan."
+            );
+            return;
+        }
+
+        const operationCorrect =
+            selected.value ===
+            questions[currentQuestion].operation;
+
+        const answer = parseInt(answerInput.value,10);
+
+        const answerCorrect = answer === questions[currentQuestion].answer;
+
+        if(operationCorrect && answerCorrect){
+
+            score++;
+
+            feedbackEl.innerHTML =
+                "✅ Correct Formula and Correct Answer!";
+
+            feedbackEl.className = "correct";
+
+        }else{
+
+            const names = {
+                addition:"Addition / Tambah (+)",
+                subtraction:"Subtraction / Tolak (-)",
+                multiply:"Multiplication / Darab (×)",
+                divide:"Division / Bahagi (÷)"
+            };
+
+            feedbackEl.innerHTML =
+            `
+            <div style="
+                background:#e0e0e0;
+                color:#000;
+                padding:5px;
+                border-radius:12px;
+                margin-top:15px;
+                text-align:left;
+                font-size:20px;
+                font-weight:normal;
+            ">
+
+                <div style="
+                    font-size:20px;
+                    color:#d32f2f;
+                    margin-bottom:15px;
+                    font-weight:normal;
+                ">
+                    ❌ Wrong / Salah
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    Formula:<br>
+                    ${names[questions[currentQuestion].operation]}
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    Answer / Jawapan:<br>
+                    ${questions[currentQuestion].answer}
+                </div>
+
+                <div style="
+                    margin-top:15px;
+                    padding:15px;
+                    background:#f5f5f5;
+                    border-radius:10px;
+                    border-left:4px solid #616161;
+                    font-size:20px;
+                    font-weight:normal;
+                ">
+                    Working / Jalan Kerja
+                    <br><br>
+                    ${questions[currentQuestion].working}
+                </div>
+
+            </div>
+            `;
+
+            feedbackEl.className = "wrong";
+        }
+
+    }else{
+
+        const selected =
+            document.querySelector(
+                'input[name="operation"]:checked'
+            );
+
+        if(!selected){
+            showDialog(
+                "Jawapan Diperlukan",
+                "Sila pilih jawapan sebelum menghantar.<br><br>Please select an answer before submitting."
+            );
+            return;
+        }
+
+        const correctOperation =
+            questions[currentQuestion].operation;
+
+        if(selected.value === correctOperation){
+
+            score++;
+
+            feedbackEl.textContent = "✅ Correct!";
+            feedbackEl.className = "correct";
+
+        }else{
+
+            const names = {
+                addition:"Addition / Tambah (+)",
+                subtraction:"Subtraction / Tolak (-)",
+                multiply:"Multiplication/ Darab (×)",
+                divide:"Division / Bahagi (÷)"
+            };
+
+            feedbackEl.innerHTML =
+                `❌ Wrong! Correct answer: ${names[correctOperation]}`;
+
+            feedbackEl.className = "wrong";
+        }
+    }
+
+    document.getElementById("submitBtn").disabled = true;
+    document.getElementById("nextBtn").disabled = false;
+}
+
+function nextQuestion(){
+
+    currentQuestion++;
+
+    if(currentQuestion >= questions.length){
+
+        showResult();
+        return;
+    }
+
+    loadQuestion();
+}
+
+function showResult(){
+
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+
+    const percent =
+        Math.round(score / questions.length * 100);
+
+        allResults = allResults.filter(
+            x => x.name !== studentName
+        );
+
+        allResults.push({
+            name: studentName,
+            level: currentLevel,
+            score: score,
+            total: questions.length,
+            percent: percent
+        });
+
+    document.getElementById("finalScore").textContent = `${score} / ${questions.length}`;
+
+    document.getElementById("percentage").innerHTML =
+        `Score: ${percent}%`;
+
+    let message = "";
+
+    if(percent >= 80){
+        message = "🏆 Excellent!";
+    }
+    else if(percent >= 50){
+        message = "👍 Good Job!";
+    }
+    else{
+        message = "📚 Keep Practicing!";
+    }
+
+    document.getElementById("levelResult").innerHTML =
+        `${currentLevel.toUpperCase()} LEVEL<br>${message}`;
+}
+
+</script>
+
+</body>
+</html>
