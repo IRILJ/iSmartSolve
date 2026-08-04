@@ -748,4 +748,168 @@ function backToStudentHome() {
 .exit-button {
   width: 120px !important;
 }
+
+/* ==========================================
+   Tablet
+========================================== */
+
+@media (max-width: 992px) {
+  .quiz-container {
+    width: 92%;
+  }
+
+  .question-text,
+  .text-primary,
+  .operation-label {
+    font-size: 1.2rem;
+  }
+
+  .answer-input-wrapper {
+    width: 100%;
+    max-width: 400px;
+  }
+}
+
+/* ==========================================
+   Mobile
+========================================== */
+
+@media (max-width: 768px) {
+  .quiz-page {
+    padding: 15px 0;
+  }
+
+  .quiz-container {
+    width: 96%;
+  }
+
+  .quiz-card {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Header */
+  :deep(.p-card-title > div) {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start !important;
+  }
+
+  .app-logo {
+    height: 40px;
+  }
+
+  .student-info {
+    font-size: 1rem;
+  }
+
+  :deep(.difficulty-tag) {
+    align-self: flex-start;
+  }
+
+  /* Question */
+
+  h3 {
+    font-size: 1.1rem;
+  }
+
+  .question-text {
+    font-size: 1.05rem;
+  }
+
+  .text-primary {
+    font-size: 1.05rem;
+  }
+
+  /* Operation cards */
+
+  .operation-card {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .operation-label {
+    font-size: 1rem;
+  }
+
+  :deep(.p-radiobutton) {
+    transform: scale(1.1);
+  }
+
+  /* Answer */
+
+  .answer-input-wrapper {
+    width: 100%;
+  }
+
+  .answer-input-wrapper :deep(.p-inputtext) {
+    font-size: 1.2rem;
+  }
+
+  /* Feedback */
+
+  .feedback-title {
+    font-size: 1rem;
+  }
+
+  .feedback-result {
+    font-size: 1.15rem;
+  }
+
+  .working-text {
+    font-size: 1rem;
+  }
+
+  /* Buttons */
+
+  .button-row {
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch;
+  }
+
+  .button-group {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .button-group .p-button {
+    width: 100%;
+  }
+
+  .exit-button {
+    width: 100% !important;
+  }
+}
+
+/* ==========================================
+   Small phones
+========================================== */
+
+@media (max-width: 480px) {
+  .question-text {
+    font-size: 1rem;
+  }
+
+  .operation-label {
+    font-size: 0.95rem;
+  }
+
+  .feedback-result {
+    font-size: 1rem;
+  }
+
+  .working-text {
+    font-size: 0.95rem;
+  }
+
+  :deep(.difficulty-tag) {
+    font-size: 0.9rem;
+  }
+
+  .p-button {
+    font-size: 1rem;
+  }
+}
 </style>

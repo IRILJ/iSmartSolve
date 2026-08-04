@@ -26,6 +26,8 @@ const percentage = computed(() => {
   return Math.round((correctCount.value / props.results.length) * 100)
 })
 
+const isAdvanced = computed(() => props.difficulty === 'advanced')
+
 function operationLabel(operation: string) {
   switch (operation) {
     case 'addition':
@@ -56,7 +58,12 @@ function closeDialog() {
     modal
     :closable="false"
     :draggable="false"
-    :style="{ width: '1200px' }"
+    :style="{ width: '1200px', maxWidth: '98vw' }"
+    :breakpoints="{
+      '1200px': '95vw',
+      '768px': '98vw',
+      '640px': '100vw',
+    }"
   >
     <template #header>
       <div class="dialog-title">🎉 Quiz Completed</div>
@@ -88,8 +95,8 @@ function closeDialog() {
     </Card>
 
     <!-- Statistics -->
-    <div class="grid mb-4">
-      <div class="col-12 md:col-4">
+    <div class="stats-grid">
+      <div class="stats-item">
         <Card class="stat-card success">
           <template #content>
             <div class="stat-title">Correct Answers</div>
@@ -101,7 +108,7 @@ function closeDialog() {
         </Card>
       </div>
 
-      <div class="col-12 md:col-4">
+      <div class="stats-item">
         <Card class="stat-card danger">
           <template #content>
             <div class="stat-title">Wrong Answers</div>
@@ -113,7 +120,7 @@ function closeDialog() {
         </Card>
       </div>
 
-      <div class="col-12 md:col-4">
+      <div class="stats-item">
         <Card class="stat-card primary">
           <template #content>
             <div class="stat-title">Percentage</div>
@@ -151,31 +158,46 @@ function closeDialog() {
             </template>
           </Column>
 
-          <Column header="Correct Formula">
+          <Column v-if="isAdvanced" header="Correct Formula">
             <template #body="{ data }">
               {{ operationLabel(data.question.operation) }}
             </template>
           </Column>
 
-          <Column header="Student Formula">
+          <Column v-if="isAdvanced" header="Student Formula">
             <template #body="{ data }">
               {{ operationLabel(data.selectedOperation) }}
             </template>
           </Column>
 
-          <Column header="Student Answer">
+          <Column :header="isAdvanced ? 'Student Answer' : 'Question Answer'">
             <template #body="{ data }">
-              <template v-if="data.studentAnswer !== null">
-                {{ data.studentAnswer }}
+              <template v-if="isAdvanced">
+                <template v-if="data.studentAnswer !== null">
+                  {{ data.studentAnswer }}
+                </template>
+                <template v-else>-</template>
               </template>
 
-              <template v-else> - </template>
+              <template v-else>
+                {{ operationLabel(data.question.operation) }}
+              </template>
             </template>
           </Column>
 
-          <Column header="Correct Answer">
+          <Column :header="isAdvanced ? 'Correct Answer' : 'Student Answer'">
             <template #body="{ data }">
-              {{ data.question.answer }}
+              <template v-if="isAdvanced">
+                {{ data.question.answer }}
+              </template>
+
+              <template v-else>
+                <template v-if="operationLabel(data.selectedOperation) !== null">
+                  {{ operationLabel(data.selectedOperation) }}
+                </template>
+
+                <template v-else>-</template>
+              </template>
             </template>
           </Column>
 
@@ -258,5 +280,81 @@ function closeDialog() {
 
 :deep(.p-dialog-content) {
   padding-top: 1rem;
+}
+
+/* ---------------- Mobile ---------------- */
+
+@media (max-width: 768px) {
+  .dialog-title {
+    font-size: 1.3rem;
+    text-align: center;
+    width: 100%;
+  }
+
+  .info-value {
+    font-size: 1rem;
+  }
+
+  .stat-title {
+    font-size: 0.95rem;
+  }
+
+  .stat-value {
+    font-size: 2rem;
+  }
+
+  .question-cell {
+    max-width: 220px;
+  }
+
+  .question-en {
+    font-size: 0.9rem;
+  }
+
+  .question-ms {
+    font-size: 0.8rem;
+  }
+
+  :deep(.p-dialog-content) {
+    padding: 1rem;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  :deep(.p-dialog-footer) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  :deep(.p-dialog-footer .p-button) {
+    width: 100%;
+  }
+
+  :deep(.p-datatable table) {
+    min-width: 900px;
+  }
+
+  :deep(.p-datatable th),
+  :deep(.p-datatable td) {
+    white-space: nowrap;
+    font-size: 0.9rem;
+  }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stats-item {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

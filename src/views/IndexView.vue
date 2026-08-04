@@ -281,36 +281,69 @@ onMounted(async () => {
             :options="difficultyOptions"
             optionLabel="label"
             optionValue="value"
-            placeholder="Filter Difficulty"
             class="difficulty-filter"
           />
         </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Student</th>
-              <th>Difficulty</th>
-              <th>Score</th>
-              <th>Percentage</th>
-            </tr>
-          </thead>
+        <!-- Desktop -->
+        <div class="leaderboard-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Student</th>
+                <th>Difficulty</th>
+                <th>Score</th>
+                <th>Percentage</th>
+              </tr>
+            </thead>
 
-          <tbody>
-            <tr v-for="item in filteredLeaderboard" :key="item.rank">
-              <td>{{ item.rank }}</td>
-              <td>{{ item.student }}</td>
-              <td>{{ item.difficulty.toUpperCase() }}</td>
-              <td>{{ item.score }}</td>
-              <td>{{ item.percentage }}%</td>
-            </tr>
+            <tbody>
+              <tr v-for="item in filteredLeaderboard" :key="item.rank">
+                <td>#{{ item.rank }}</td>
+                <td>{{ item.student }}</td>
+                <td>{{ item.difficulty.toUpperCase() }}</td>
+                <td>{{ item.score }}</td>
+                <td>{{ item.percentage }}%</td>
+              </tr>
 
-            <tr v-if="filteredLeaderboard.length === 0">
-              <td colspan="5" style="text-align: center">No data available.</td>
-            </tr>
-          </tbody>
-        </table>
+              <tr v-if="filteredLeaderboard.length === 0">
+                <td colspan="5">No data available.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile -->
+        <div class="leaderboard-mobile">
+          <div
+            class="leaderboard-item"
+            v-for="item in filteredLeaderboard"
+            :key="'mobile-' + item.rank"
+          >
+            <div class="leaderboard-top">
+              <span class="rank">#{{ item.rank }}</span>
+              <span class="difficulty">
+                {{ item.difficulty.toUpperCase() }}
+              </span>
+            </div>
+
+            <div class="student">
+              {{ item.student }}
+            </div>
+
+            <div class="leaderboard-bottom">
+              <span
+                >Score: <strong>{{ item.score }}</strong></span
+              >
+              <span>{{ item.percentage }}%</span>
+            </div>
+          </div>
+
+          <div v-if="filteredLeaderboard.length === 0" class="leaderboard-empty">
+            No data available.
+          </div>
+        </div>
       </div>
 
       <!-- Dialog -->
@@ -498,5 +531,166 @@ tbody tr:hover {
 
 :global(.p-select-option-label) {
   font-size: 1.2rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 20px 14px;
+  }
+
+  .logo {
+    height: 65px;
+  }
+
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .card {
+    flex: 0 0 calc(50% - 7.5px);
+    max-width: calc(50% - 7.5px);
+    min-height: 120px;
+    padding: 18px;
+  }
+
+  .card-title {
+    font-size: 15px;
+  }
+
+  .card-value {
+    font-size: 36px;
+    margin-top: 8px;
+  }
+
+  .action-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+
+  .action-title {
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .leaderboard-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .leaderboard-header h2 {
+    text-align: center;
+    font-size: 22px;
+  }
+
+  .difficulty-filter {
+    width: 100%;
+  }
+
+  .table-card {
+    padding: 18px;
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 650px;
+  }
+
+  th,
+  td {
+    white-space: nowrap;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    min-height: 100px;
+    padding: 14px;
+  }
+
+  .card-value {
+    font-size: 30px;
+  }
+
+  .action-icon {
+    font-size: 28px;
+  }
+
+  .action-title {
+    font-size: 15px;
+  }
+}
+
+/* Desktop */
+.leaderboard-table {
+  display: block;
+}
+
+.leaderboard-mobile {
+  display: none;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .leaderboard-table {
+    display: none;
+  }
+
+  .leaderboard-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .leaderboard-item {
+    background: #f8f9fb;
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .leaderboard-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .rank {
+    font-size: 18px;
+    font-weight: bold;
+    color: #2196f3;
+  }
+
+  .difficulty {
+    background: #2196f3;
+    color: white;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .student {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .leaderboard-bottom {
+    display: flex;
+    justify-content: space-between;
+    color: #555;
+    font-size: 15px;
+  }
+
+  .leaderboard-empty {
+    text-align: center;
+    padding: 20px;
+    color: #888;
+  }
 }
 </style>
