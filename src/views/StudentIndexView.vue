@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import * as Cookie from 'tiny-cookie'
+import { useConfirm } from 'primevue/useconfirm'
 
 import Card from 'primevue/card'
 import Button from 'primevue/button'
@@ -15,7 +16,7 @@ import type { Student } from '@/interfaces/student.interface'
 import { getUserById } from '@/services/user.service'
 
 const router = useRouter()
-
+const confirm = useConfirm()
 const loading = ref(true)
 const student = ref<Student | null>(null)
 const difficulty = ref('easy')
@@ -46,6 +47,13 @@ onMounted(async () => {
   try {
     const auth = JSON.parse(cookie)
 
+    // Must be a student
+    if (auth.role !== 'student') {
+      Cookie.remove('ismartsolve')
+      router.replace('/login')
+      return
+    }
+
     const { data, error } = await getUserById(auth.id)
 
     if (error || !data) {
@@ -55,6 +63,9 @@ onMounted(async () => {
     }
 
     student.value = data
+  } catch {
+    Cookie.remove('ismartsolve')
+    router.replace('/login')
   } finally {
     loading.value = false
   }
@@ -68,6 +79,24 @@ function startQuiz() {
     query: {
       studentId: student.value.id,
       difficulty: difficulty.value,
+    },
+  })
+}
+
+function signOut() {
+  confirm.require({
+    header: 'Sign Out',
+    message: 'Are you sure you want to sign out?',
+    icon: 'pi pi-sign-out',
+    acceptLabel: 'Sign Out',
+    rejectLabel: 'Cancel',
+    acceptClass: 'signout-confirm-btn',
+    rejectClass: 'signout-cancel-btn',
+
+    accept: () => {
+      Cookie.remove('ismartsolve')
+
+      router.replace('/login')
     },
   })
 }
@@ -117,10 +146,20 @@ function startQuiz() {
           </div>
 
           <Button label="Start Quiz" icon="pi pi-play" class="mt-5" fluid @click="startQuiz" />
+          <Button
+            label="Sign Out"
+            icon="pi pi-sign-out"
+            severity="danger"
+            outlined
+            class="mt-3"
+            fluid
+            @click="signOut"
+          />
         </template>
       </template>
     </Card>
   </div>
+  <ConfirmDialog />
 </template>
 
 <style scoped>

@@ -82,13 +82,22 @@ const isLastQuestion = computed(() => {
 
 const isAdministrator = computed(() => {
   const cookie = Cookie.get('ismartsolve')
-
   if (!cookie) return false
-
   try {
     const auth = JSON.parse(cookie)
 
     return auth.role === 'administrator'
+  } catch {
+    return false
+  }
+})
+
+const isStudent = computed(() => {
+  const cookie = Cookie.get('ismartsolve')
+  if (!cookie) return false
+  try {
+    const auth = JSON.parse(cookie)
+    return auth.role === 'student'
   } catch {
     return false
   }
@@ -233,6 +242,22 @@ function exitQuiz() {
 
     accept: () => {
       router.push('/index')
+    },
+  })
+}
+
+function backToStudentHome() {
+  confirm.require({
+    header: 'Leave Quiz',
+    message: 'Are you sure you want to go back?\n\nYour current progress will be lost.',
+    icon: 'pi pi-exclamation-triangle',
+    acceptLabel: 'Back',
+    rejectLabel: 'Cancel',
+    acceptClass: 'exit-confirm-btn',
+    rejectClass: 'exit-cancel-btn',
+
+    accept: () => {
+      router.replace('/student-index')
     },
   })
 }
@@ -427,6 +452,14 @@ function exitQuiz() {
                     severity="danger"
                     class="exit-button"
                     @click="exitQuiz"
+                  />
+
+                  <Button
+                    v-if="isStudent"
+                    label="Back"
+                    icon="pi pi-arrow-left"
+                    severity="warning"
+                    @click="backToStudentHome"
                   />
 
                   <Button

@@ -145,7 +145,33 @@ const filteredLeaderboard = computed(() => {
 })
 
 onMounted(async () => {
+  // ----------------------------------
+  // Authentication & Authorization
+  // ----------------------------------
+  const cookie = Cookie.get('ismartsolve')
+
+  if (!cookie) {
+    router.replace('/login')
+    return
+  }
+
+  try {
+    const auth = JSON.parse(cookie)
+
+    if (auth.role !== 'administrator') {
+      Cookie.remove('ismartsolve')
+      router.replace('/login')
+      return
+    }
+  } catch {
+    Cookie.remove('ismartsolve')
+    router.replace('/login')
+    return
+  }
+
+  // ----------------------------------
   // Total students
+  // ----------------------------------
   const { count: studentCount, error: studentError } = await getStudentCount()
 
   if (studentError) {
@@ -154,7 +180,9 @@ onMounted(async () => {
     totalStudents.value = studentCount ?? 0
   }
 
+  // ----------------------------------
   // Total tests taken
+  // ----------------------------------
   const { count: quizCount, error: quizError } = await getQuizResultCount()
 
   if (quizError) {
@@ -163,7 +191,9 @@ onMounted(async () => {
     totalTestsTaken.value = quizCount ?? 0
   }
 
+  // ----------------------------------
   // Total pass
+  // ----------------------------------
   const { count: passCount, error: passError } = await getTotalPassCount()
 
   if (passError) {
@@ -172,7 +202,9 @@ onMounted(async () => {
     totalPass.value = passCount ?? 0
   }
 
+  // ----------------------------------
   // Average score
+  // ----------------------------------
   const { average, error: averageError } = await getAverageScore()
 
   if (averageError) {
@@ -181,7 +213,9 @@ onMounted(async () => {
     averageScore.value = average
   }
 
+  // ----------------------------------
   // Leaderboard
+  // ----------------------------------
   const { data: leaderboardData, error: leaderboardError } = await getLeaderboard()
 
   if (leaderboardError) {
