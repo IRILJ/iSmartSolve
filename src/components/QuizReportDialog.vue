@@ -116,7 +116,12 @@ function printReport() {
     v-model:visible="visible"
     modal
     header="Quiz Reports"
-    :style="{ width: '1100px' }"
+    :style="{ width: '1100px', maxWidth: '98vw' }"
+    :breakpoints="{
+      '1200px': '95vw',
+      '768px': '98vw',
+      '640px': '100vw',
+    }"
     :draggable="false"
   >
     <div v-if="loading" class="loading-container">
@@ -240,5 +245,105 @@ function printReport() {
   display: flex;
   justify-content: flex-end;
   margin-top: 1.5rem;
+}
+/* ==========================================
+   Tablet
+========================================== */
+
+@media (max-width: 992px) {
+  :deep(.p-dialog-content) {
+    padding: 1rem;
+  }
+
+  :deep(.p-datatable table) {
+    min-width: 900px;
+  }
+}
+
+/* ==========================================
+   Mobile
+========================================== */
+
+@media (max-width: 768px) {
+  :deep(.p-dialog-title) {
+    font-size: 1.25rem;
+  }
+
+  :deep(.p-dialog-content) {
+    padding: 0.75rem;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  .table-hint {
+    text-align: center;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+
+  :deep(.p-datatable table) {
+    min-width: 850px;
+  }
+
+  :deep(.p-datatable-thead > tr > th) {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  :deep(.p-datatable-tbody > tr > td) {
+    font-size: 0.9rem;
+    white-space: nowrap;
+    padding: 0.75rem;
+  }
+
+  :deep(.p-tag) {
+    font-size: 0.8rem;
+  }
+
+  :deep(.p-paginator) {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .report-footer {
+    margin-top: 1rem;
+  }
+
+  .report-footer .p-button {
+    width: 100%;
+  }
+
+  .loading-container {
+    padding: 30px;
+  }
+
+  .empty-state {
+    font-size: 0.95rem;
+    padding: 20px;
+  }
+}
+
+/* ==========================================
+   Small phones
+========================================== */
+
+@media (max-width: 480px) {
+  :deep(.p-dialog-title) {
+    font-size: 1.1rem;
+  }
+
+  :deep(.p-datatable-thead > tr > th),
+  :deep(.p-datatable-tbody > tr > td) {
+    font-size: 0.8rem;
+  }
+
+  :deep(.p-tag) {
+    font-size: 0.75rem;
+  }
+
+  .table-hint {
+    font-size: 0.85rem;
+  }
 }
 </style>

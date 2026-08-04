@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import Card from 'primevue/card'
 import Password from 'primevue/password'
@@ -69,6 +69,31 @@ const onFormSubmit = async ({ valid, values }: any) => {
     console.error(err)
   }
 }
+
+onMounted(() => {
+  const cookie = Cookie.get('ismartsolve')
+  if (!cookie) return
+  try {
+    const auth = JSON.parse(cookie)
+
+    if (!auth.auth) return
+
+    switch (auth.role) {
+      case 'administrator':
+        router.replace('/index')
+        break
+
+      case 'student':
+        router.replace('/student-index')
+        break
+
+      default:
+        Cookie.remove('ismartsolve')
+    }
+  } catch {
+    Cookie.remove('ismartsolve')
+  }
+})
 </script>
 
 <template>

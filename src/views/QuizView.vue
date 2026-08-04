@@ -871,11 +871,32 @@ function backToStudentHome() {
 
   .button-group {
     width: 100%;
+    display: flex;
     flex-direction: column;
+    gap: 0.75rem;
   }
 
   .button-group .p-button {
     width: 100%;
+  }
+
+  /* Right button group (Submit / Next) comes first */
+  .button-group:last-child {
+    order: 1;
+  }
+
+  /* Left button group (Restart / Exit) comes second */
+  .button-group:first-child {
+    order: 2;
+  }
+
+  /* Individual button order */
+  .button-group:first-child .p-button:nth-child(2) {
+    order: 1; /* Restart */
+  }
+
+  .button-group:first-child .p-button:first-child {
+    order: 2; /* Exit or Back */
   }
 
   .exit-button {
